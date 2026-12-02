@@ -1,7 +1,7 @@
 /* 동물병원 재고 · 자동발주 체크 — 오프라인 캐시 (/onmaru/inventory/)
    © 온마루 동물메디컬센터 원장 이용민. All rights reserved. */
 var CACHE_PREFIX = "onmaru-inventory-";
-var CACHE = CACHE_PREFIX + "v1";
+var CACHE = CACHE_PREFIX + "v2";
 var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png", "./icon-180.png", "./icon-32.png"];
 
 self.addEventListener("install", function(e){

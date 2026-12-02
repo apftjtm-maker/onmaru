@@ -309,9 +309,76 @@
   .footnote code{background:#eaeff7;border-radius:4px;padding:1px 5px;font-size:10.5px}
   .copyright{text-align:center;font-size:11px;color:#7d8b9e;padding:0 16px 30px;line-height:1.7}
   .copyright b{color:#5d6b80;font-weight:650}
+
+  /* ---------- 잠금 화면 ---------- */
+  body.locked{overflow:hidden}
+  #app[hidden]{display:none !important}
+  .lock{
+    position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:22px;
+    background:
+      radial-gradient(circle at 50% 0%, #ffffff 0%, transparent 55%),
+      radial-gradient(circle at 85% 100%, rgba(47,111,237,.10) 0%, transparent 45%),
+      linear-gradient(170deg,#f7f9fd,#eaf0fa);
+  }
+  .lock[hidden]{display:none !important}
+  .lockbox{width:100%;max-width:330px;text-align:center}
+  .lockicon{
+    width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+    background:#fff;border:1px solid #dde7f7;box-shadow:0 10px 26px rgba(47,111,237,.16);overflow:hidden
+  }
+  .lockicon img{width:100%;height:100%;object-fit:cover;display:block}
+  .lockbrand{font-size:10.5px;font-weight:800;letter-spacing:2.4px;color:var(--accent);margin:0 0 4px}
+  .locktitle{font-size:23px;line-height:1.28;font-weight:800;letter-spacing:-.3px;color:var(--ink);margin:0}
+  .locktitle b{color:var(--accent);font-weight:900}
+  .locksub{font-size:11.5px;font-weight:600;color:var(--muted);margin:6px 0 0}
+  .lockdots{display:flex;justify-content:center;gap:14px;margin:22px 0 18px}
+  .lockdots i{width:13px;height:13px;border-radius:50%;border:1.6px solid #b9cae6;background:transparent;transition:transform .16s,background .16s,border-color .16s}
+  .lockdots i.on{background:var(--accent);border-color:var(--accent);transform:scale(1.12)}
+  .lock.shake .lockbox{animation:lockShake .45s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes lockShake{10%,90%{transform:translateX(-4px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-9px)}40%,60%{transform:translateX(9px)}}
+  .keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:272px;margin:0 auto}
+  .keypad button{
+    height:58px;border-radius:16px;border:1px solid #dde7f7;background:#fff;color:var(--ink);
+    font-size:21px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(28,50,90,.06);
+    transition:transform .07s ease,background .15s;
+  }
+  .keypad button:active{transform:scale(.94);background:#eef4ff}
+  .keypad button.fn{font-size:17px;color:#44536a;background:#f1f5fc}
+  .lockmsg{font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 0;min-height:17px}
+  .lockmsg.err{color:var(--danger)}
+  .lockfoot{font-size:9.5px;font-weight:600;color:#9aa8bb;margin:18px 0 0;line-height:1.55}
 </style>
 </head>
-<body>
+<body class="locked">
+
+<!-- ================= 잠금 화면 ================= -->
+<section class="lock" id="lock" aria-label="잠금 화면">
+  <div class="lockbox">
+    <div class="lockicon"><img src="icon-192.png" alt="" width="64" height="64"></div>
+    <p class="lockbrand">ONMARU</p>
+    <h1 class="locktitle">재고 · 자동발주 <b>체크</b></h1>
+    <p class="locksub">동물병원 재고 관리 · 비밀번호 4자리</p>
+    <div class="lockdots" id="lockDots" aria-label="입력된 비밀번호 자릿수"><i></i><i></i><i></i><i></i></div>
+    <div class="keypad" id="keypad">
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" class="fn" data-k="del" aria-label="한 자리 지우기">⌫</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" class="fn" data-k="ok" aria-label="확인">✓</button>
+    </div>
+    <p class="lockmsg" id="lockMsg" role="status" aria-live="polite">비밀번호 4자리를 입력하세요</p>
+    <p class="lockfoot">© 온마루 동물메디컬센터 원장 이용민. All rights reserved.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
 
 <header class="topbar">
   <div class="wrap topbar-inner">
@@ -468,6 +535,8 @@
   이 앱의 구성·화면·문구·데이터 설계에 대한 권리는 온마루 동물메디컬센터 원장 이용민에게 있습니다.
 </p>
 
+</div><!-- /#app -->
+
 <!-- 발주서 미리보기 -->
 <div class="modal" id="modal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -536,6 +605,82 @@
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= 잠금 화면 동작 ================= -->
+<script>
+(function(){
+  "use strict";
+  var PASSCODE = "7749";
+  var K = "onmaru_inv_unlocked_v1";
+  var lockEl   = document.getElementById("lock");
+  var appEl    = document.getElementById("app");
+  var dotsEl   = document.getElementById("lockDots");
+  var keypadEl = document.getElementById("keypad");
+  var msgEl    = document.getElementById("lockMsg");
+  var buf = "";
+  var unlocked = false;
+
+  function paint(){
+    var dots = dotsEl.querySelectorAll("i");
+    for (var i = 0; i < dots.length; i++) dots[i].className = i < buf.length ? "on" : "";
+  }
+  function msg(txt, err){
+    msgEl.textContent = txt;
+    msgEl.className = "lockmsg" + (err ? " err" : "");
+  }
+  function vib(p){ try{ if (navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+  function openApp(){
+    unlocked = true;
+    lockEl.hidden = true;
+    appEl.hidden = false;
+    document.body.classList.remove("locked");
+    buf = "";
+    paint();
+    msg("비밀번호 4자리를 입력하세요");
+  }
+  function tryCode(){
+    if (unlocked) return;
+    if (buf === PASSCODE){
+      try { localStorage.setItem(K, "1"); } catch(e){}
+      openApp();
+    } else {
+      lockEl.classList.remove("shake");
+      void lockEl.offsetWidth;
+      lockEl.classList.add("shake");
+      buf = "";
+      paint();
+      msg("비밀번호가 다릅니다. 다시 입력해 주세요", true);
+      vib([60, 40, 60]);
+    }
+  }
+  function press(k){
+    if (unlocked) return;
+    if (k === "del"){ buf = buf.slice(0, -1); paint(); msg("비밀번호 4자리를 입력하세요"); return; }
+    if (k === "ok"){ tryCode(); return; }
+    if (buf.length >= 4) return;
+    buf += k;
+    paint();
+    if (msgEl.classList.contains("err")) msg("비밀번호 4자리를 입력하세요");
+    if (buf.length === 4) setTimeout(tryCode, 140);
+  }
+
+  keypadEl.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("button[data-k]") : null;
+    if (b) press(b.getAttribute("data-k"));
+  });
+  document.addEventListener("keydown", function(e){
+    if (unlocked) return;
+    if (e.key.length === 1 && e.key >= "0" && e.key <= "9") press(e.key);
+    else if (e.key === "Backspace") press("del");
+    else if (e.key === "Enter") press("ok");
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(K); } catch(e){}
+  if (saved === "1") openApp();
+  else paint();
+})();
+</script>
 
 <script>
 (function(){
