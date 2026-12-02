@@ -5,7 +5,7 @@
 
 ## 라이브
 
-- https://apftjtm-maker.github.io/onmaru/vetdeck/
+- [https://apftjtm-maker.github.io/onmaru/vetdeck/](https://apftjtm-maker.github.io/onmaru/vetdeck/)
 
 휴대폰 브라우저에서 위 주소를 열고 **홈 화면에 추가**하면 앱처럼(standalone) 실행되고,
 서비스 워커가 핵심 파일을 캐시하므로 오프라인에서도 동작합니다.
